@@ -1,45 +1,46 @@
 package dev.study;
 
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
+import dev.study.domain.Book;
+import dev.study.application.CatalogService;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 import static org.springframework.http.HttpStatus.*;
 
 @RestController
 public class Catalog {
-    record Book(String title, String borrower) {}
-    final Map<UUID,Book> books = new ConcurrentHashMap<>();
+    private final CatalogService service;
+    public Catalog(CatalogService service) { this.service = service; }
+
+    @ExceptionHandler(IllegalArgumentException.class)
+    @ResponseStatus(BAD_REQUEST)
+    void invalid() {}
+
+    @ExceptionHandler(NoSuchElementException.class)
+    @ResponseStatus(NOT_FOUND)
+    void missing() {}
+
+    @ExceptionHandler(IllegalStateException.class)
+    @ResponseStatus(CONFLICT)
+    void conflict() {}
 
     @PostMapping("/books")
     UUID add(@RequestParam String title) {
-        if (title.isBlank()) throw new ResponseStatusException(BAD_REQUEST);
-        var id = UUID.randomUUID();
-        books.put(id,new Book(title,null));
-        return id;
+        return service.add(title);
     }
 
     @GetMapping("/books")
     Object available() {
-        var copy = new HashMap<>(books);
-        copy.values().removeIf(b -> b.borrower()!=null);
-        return copy;
+        return service.available();
     }
 
     @PostMapping("/books/{id}/loan")
     Book lend(@PathVariable UUID id, @RequestParam String borrower) {
-        return books.compute(id,(key,b) -> {
-            if (b==null) throw new ResponseStatusException(NOT_FOUND);
-            if (borrower.isBlank() || b.borrower()!=null) throw new ResponseStatusException(CONFLICT);
-            return new Book(b.title(),borrower);
-        });
+        return service.lend(id, borrower);
     }
 
     @DeleteMapping("/books/{id}/loan")
     Book giveBack(@PathVariable UUID id) {
-        return books.compute(id,(key,b) -> {
-            if (b==null || b.borrower()==null) throw new ResponseStatusException(NOT_FOUND);
-            return new Book(b.title(),null);
-        });
+        return service.giveBack(id);
     }
 }
