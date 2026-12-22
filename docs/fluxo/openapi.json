@@ -1,0 +1,176 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "version": "1.0.0",
+    "title": "Empréstimo de livros",
+    "description": "Cadastre Emma, empreste o exemplar para Ana e compare a lista de disponíveis antes e depois da devolução."
+  },
+  "servers": [
+    {
+      "url": "http://127.0.0.1:8080",
+      "description": "Execução local"
+    }
+  ],
+  "paths": {
+    "/books": {
+      "post": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Cadastrar livro",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "73d2e49e-b2db-42e8-8a6c-daa89afcf937"
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "title",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Emma",
+            "required": true
+          }
+        ]
+      },
+      "get": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Consultar disponíveis",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": "object",
+                    "properties": {
+                      "title": {
+                        "type": "string"
+                      },
+                      "borrower": {
+                        "nullable": true
+                      }
+                    }
+                  }
+                },
+                "example": {
+                  "73d2e49e-b2db-42e8-8a6c-daa89afcf937": {
+                    "title": "Emma",
+                    "borrower": null
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/books/{id}/loan": {
+      "post": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Emprestar exemplar",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "borrower": {
+                      "type": "string"
+                    }
+                  }
+                },
+                "example": {
+                  "title": "Emma",
+                  "borrower": "Ana"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "borrower",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "example": "Ana",
+            "required": true
+          },
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Use o identificador retornado na etapa anterior.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "Fluxo local"
+        ],
+        "summary": "Devolver exemplar",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "title": {
+                      "type": "string"
+                    },
+                    "borrower": {
+                      "nullable": true
+                    }
+                  }
+                },
+                "example": {
+                  "title": "Emma",
+                  "borrower": null
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "description": "Use o identificador retornado na etapa anterior.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ]
+      }
+    }
+  }
+}
